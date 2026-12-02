@@ -3,6 +3,7 @@
 import AnnouncementBanner from "../shared/AnnouncementBanner";
 // import Logo from "@/assets/Logo-Primary-Light.png";
 import LogoLight from "@/assets/Logo-Primary-Light.png";
+import ViewSwitcher from "@/features/admin/components/ViewSwitcher";
 import Nav from "../ui/Nav";
 import Image from "next/image";
 import {
@@ -142,6 +143,12 @@ const NavBar = () => {
                     <Mail />
                     Contact
                   </Nav.SideItem>
+                  {isAdmin && (
+                    <Nav.SideItem href="/admin/dashboard" closeMenuOnClick>
+                      <LayoutDashboard />
+                      Admin view
+                    </Nav.SideItem>
+                  )}
                 </div>
                 <Nav.SideFooter className="flex flex-col px-5">
                   <p className="text-sm font-light">Follow us</p>
@@ -162,6 +169,7 @@ const NavBar = () => {
                 </Nav.SideFooter>
               </Nav.SideMenu>
               <Nav.Actions>
+                <ViewSwitcher target="admin" className="hidden md:inline-flex" />
                 <SideMenu.OpenSideMenu menu="cart">
                   <ShoppingCart width={18} strokeWidth={1.5} />
                 </SideMenu.OpenSideMenu>

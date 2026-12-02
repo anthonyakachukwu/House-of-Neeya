@@ -10,7 +10,9 @@ export async function loadCart(userId: string): Promise<CartProduct[]> {
     .from("Cart items")
     .select("productId, variantId, quantity")
     .eq("cartId", userId);
-  if (error) throw new Error(error.message);
+  if (error) {
+    throw new Error(error.message);
+  }
   if (!rows?.length) return [];
 
   const ids = [...new Set(rows.map((r) => r.productId as string))];

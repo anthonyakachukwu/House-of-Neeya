@@ -19,6 +19,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { AnnouncementBanner } from "@/components"
 import { ProductFormProvider } from "@/features/admin/products/provider/ProductFormToggleContext"
 import { useAuthUser } from "@/features/auth/hooks/useAuthUser"
+import ViewSwitcher from "@/features/admin/components/ViewSwitcher"
 
 const AdminLayout = ({ children }: { children: ReactNode }) => {
   const pathName = usePathname();
@@ -58,6 +59,7 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
                   </BreadcrumbItem>
                 </BreadcrumbList>
               </Breadcrumb>
+              <ViewSwitcher target="store" />
               <div className="flex items-center gap-2 py-2 min-w-fit">
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg text-sidebar-primary-foreground">
                   <Avatar>
@@ -65,7 +67,7 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
                     <AvatarFallback className="bg-accent text-background">{initials}</AvatarFallback>
                   </Avatar>
                 </div>
-                <div className="grid flex-1 text-left text-sm leading-tight tracking-widest">
+                <div className="hidden sm:grid flex-1 text-left text-sm leading-tight tracking-widest">
                   <span className="truncate font-medium text-base font-serif">{profile?.displayName}</span>
                   <span className="truncate text-[10px] font-light">Admin</span>
                 </div>
