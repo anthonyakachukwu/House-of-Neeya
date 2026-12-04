@@ -21,7 +21,9 @@ export async function selectIn<T>(
   const results = await Promise.all(
     chunks.map(async (chunk) => {
       const { data, error } = await db.from(table).select(columns).in(column, chunk);
-      if (error) throw new Error(error.message);
+      if (error) {
+        throw new Error(error.message);
+      }
       return (data ?? []) as unknown as T[];
     }),
   );

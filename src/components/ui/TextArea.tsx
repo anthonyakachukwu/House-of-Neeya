@@ -30,7 +30,8 @@ const Textarea: React.FC<TextareaProps> = ({className, label, id, error, variant
             </label>
         }
 
-        <textarea className={cn("font-sans rounded-xs cursor-pointer w-full min-h-30", variants[variant], sizes[textareaSize], className)} {...props}/>
+        <textarea id={id} className={cn("font-sans rounded-xs cursor-pointer w-full min-h-30", variants[variant], sizes[textareaSize], className)} {...props}/>
+        {error && <p className="text-xs text-destructive pt-2">{error}</p>}
     </div>
   )
 }

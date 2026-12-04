@@ -30,7 +30,8 @@ const Select: React.FC<SelectProps> = ({children, className, label, id, error, v
             </label>
         }
 
-        <select className={cn("font-sans rounded-xs cursor-pointer w-full", variants[variant], sizes[selectSize], className)} {...props}>{children}</select>
+        <select id={id} className={cn("font-sans rounded-xs cursor-pointer w-full", variants[variant], sizes[selectSize], className)} {...props}>{children}</select>
+        {error && <p className="text-xs text-destructive pt-2">{error}</p>}
     </div>
   )
 }

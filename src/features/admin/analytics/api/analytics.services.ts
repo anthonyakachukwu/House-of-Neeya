@@ -16,7 +16,9 @@ export async function fetchAnalyticsData(): Promise<RawAnalytics> {
   const { data, error } = await supabase()
     .from("Orders")
     .select("id, userId, addressId, status, paymentStatus, total, createdAt");
-  if (error) throw new Error(error.message);
+  if (error) {
+    throw new Error(error.message);
+  }
 
   const orders = (data ?? []) as RawOrder[];
   const [addresses, items] = await Promise.all([

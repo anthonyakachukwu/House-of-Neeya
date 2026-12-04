@@ -24,12 +24,22 @@ async function loadOrders(userId?: string): Promise<AdminOrder[]> {
   if (userId) query = query.eq("userId", userId);
 
   const { data: orders, error } = await query;
-  if (error) throw new Error(error.message);
+  if (error) {
+    throw new Error(error.message);
+  }
   if (!orders || orders.length === 0) return [];
 
   const [addresses, items] = await Promise.all([
-    selectIn<AddressRow>("Addresses", "id", orders.map((o) => o.addressId)),
-    selectIn<OrderItemRow>("Order items", "orderId", orders.map((o) => o.id)),
+    selectIn<AddressRow>(
+      "Addresses",
+      "id",
+      orders.map((o) => o.addressId),
+    ),
+    selectIn<OrderItemRow>(
+      "Order items",
+      "orderId",
+      orders.map((o) => o.id),
+    ),
   ]);
 
   const products = await selectIn<ProductNameRow>(
@@ -39,7 +49,12 @@ async function loadOrders(userId?: string): Promise<AdminOrder[]> {
     "id, name",
   );
 
-  return mapOrdersFromDatabase(orders as OrderRow[], addresses, items, products);
+  return mapOrdersFromDatabase(
+    orders as OrderRow[],
+    addresses,
+    items,
+    products,
+  );
 }
 
 /** Every order. Only returns rows for admin accounts. */
@@ -59,7 +74,9 @@ export async function updateOrder(
     .select("id")
     .maybeSingle();
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    throw new Error(error.message);
+  }
   // RLS blocks the update silently (0 rows) when the user is not an admin
   if (!data) throw new Error("Update not allowed for this account.");
 }

@@ -16,5 +16,7 @@ export async function updateProfile(values: ProfileValues) {
       },
     },
   });
-  if (error) throw new Error(error.message);
+  if (error) {
+    throw new Error(error.message);
+  }
 }
