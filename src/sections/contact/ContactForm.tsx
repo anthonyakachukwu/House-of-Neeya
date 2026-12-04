@@ -40,7 +40,7 @@ const ContactForm = () => {
   };
 
   return (
-    <SectionLayout className="flex flex-col md:flex-row md:justify-between">
+    <SectionLayout id="contact-form" className="flex flex-col md:flex-row md:justify-between">
       <div className="flex flex-col w-full md:w-auto md:min-w-100">
         <SectionLayout.Tag>Reach Us</SectionLayout.Tag>
         <SectionLayout.Heading className="leading-normal">

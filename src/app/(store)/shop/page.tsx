@@ -1,5 +1,16 @@
 "use client";
 
+import { Suspense, useCallback, useMemo } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import Loader from "@/components/ui/Loader";
+import ShopSearch from "@/features/product/components/ShopSearch";
+import { filterProducts, searchProducts } from "@/features/product/lib/productFilters";
+import {
+  PRODUCTS_PER_PAGE,
+  buildShopQuery,
+  parseShopParams,
+  type ShopUrlState,
+} from "@/features/product/lib/shopUrlState";
 import { Button } from "@/components";
 import SectionLayout from "@/components/layout/SectionLayout";
 import PageNavigator from "@/components/ui/PageNavigator";
@@ -10,17 +21,11 @@ import ProductCardLoader from "@/features/product/components/ProductCardLoader";
 import ProductGrid from "@/features/product/components/ProductGrid";
 import ProductFilter from "@/features/product/components/ProductFilter";
 import { FilterIcon, FilterXIcon, Heart } from "lucide-react";
-import { useMemo, useState } from "react";
 import { useProducts } from "@/features/product/hooks/useProducts";
 import {
-  DEFAULT_FILTERS,
-  filterProducts,
-  type ProductFilters,
-} from "@/features/product/lib/productFilters";
-import {
   SORT_OPTIONS,
+  SortOption,
   sortProducts,
-  type SortOption,
 } from "@/features/product/lib/productSort";
 import Select from "@/components/ui/SelectInput";
 import {
@@ -32,7 +37,9 @@ import ErrorState from "@/components/ui/ErrorState";
 export default function Home() {
   return (
     <FilterToggleProvider>
-      <Shop />
+      <Suspense fallback={<Loader />}>
+        <Shop />
+      </Suspense>
     </FilterToggleProvider>
   );
 }
@@ -42,14 +49,27 @@ function Shop() {
   const { data: products = [], isLoading: loading, error } = useProducts();
   const { isInWishlist, toggleWishlist } = useWishlistStore();
   const { addToCart } = useCartStore();
-  const [filters, setFilters] = useState<ProductFilters>(DEFAULT_FILTERS);
-  const [sort, setSort] = useState<SortOption>("featured");
-  const [pageNumber, setPageNumber] = useState<number>(1);
-  const productsPerPage = 12;
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const state = useMemo(() => parseShopParams(searchParams), [searchParams]);
+  const { q, filters, sort, page } = state;
+
+  const update = useCallback(
+    (patch: Partial<ShopUrlState>, options?: { push?: boolean; keepScroll?: boolean }) => {
+      const next = { ...state, ...patch };
+      if (!("page" in patch)) next.page = 1; // any change except paging goes back to page 1
+      const query = buildShopQuery(next);
+      const url = query ? `${pathname}?${query}` : pathname;
+      const navigate = options?.push ? router.push : router.replace;
+      navigate(url, { scroll: !options?.keepScroll });
+    },
+    [state, pathname, router],
+  );
 
   const filteredProducts = useMemo(
-    () => filterProducts(products, filters),
-    [products, filters],
+    () => filterProducts(searchProducts(products, q), filters),
+    [products, q, filters],
   );
 
   const priceCeiling = useMemo(() => {
@@ -57,28 +77,26 @@ function Shop() {
     return Math.max(1000, Math.ceil(highest / 1000) * 1000);
   }, [products]);
 
-  const handleFiltersChange = (next: ProductFilters) => {
-    setFilters(next);
-    setPageNumber(1); // otherwise you can land on an empty page 3
-  };
-
   const sortedProducts = useMemo(
     () => sortProducts(filteredProducts, sort),
     [filteredProducts, sort],
   );
 
-  const startIndex = (pageNumber - 1) * productsPerPage;
-  const paginatedProducts = sortedProducts.slice(startIndex, startIndex + productsPerPage);
-  const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
+  const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
+  // A shared link with page=9 on a 2-page result lands on the last page.
+  const currentPage = Math.min(page, Math.max(totalPages, 1));
+  const startIndex = (currentPage - 1) * PRODUCTS_PER_PAGE;
+  const paginatedProducts = sortedProducts.slice(startIndex, startIndex + PRODUCTS_PER_PAGE);
+
+  const handleFiltersChange = (next: typeof filters) =>
+    update({ filters: next }, { keepScroll: true });
 
   const sortSelect = (
     <Select
       className="text-xs"
+      aria-label="Sort products"
       value={sort}
-      onChange={(e) => {
-        setSort(e.target.value as SortOption);
-        setPageNumber(1);
-      }}
+      onChange={(e) => update({ sort: e.target.value as SortOption }, { keepScroll: true })}
     >
       {SORT_OPTIONS.map((option) => (
         <option key={option.value} value={option.value}>
@@ -86,6 +104,23 @@ function Shop() {
         </option>
       ))}
     </Select>
+  );
+
+  const toolbar = (statusText: string) => (
+    <div className="flex flex-col md:flex-row w-full md:items-center md:justify-between gap-4 my-4 py-2 text-xs text-foreground/60">
+      <div className="flex items-center gap-4">
+        {isOpen ? (
+          <FilterXIcon width={18} strokeWidth={1.5} className="cursor-pointer hover:text-foreground" onClick={toggleFilter} />
+        ) : (
+          <FilterIcon width={18} strokeWidth={1.5} className="cursor-pointer hover:text-foreground" onClick={toggleFilter} />
+        )}
+        {statusText}
+      </div>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+        <ShopSearch key={q} value={q} onSearch={(query) => update({ q: query }, { push: true })} />
+        {sortSelect}
+      </div>
+    </div>
   );
 
   return (
@@ -109,27 +144,7 @@ function Shop() {
         )}
         {loading ? (
           <div className="flex flex-col w-full @container">
-            <div className="flex flex-col md:flex-row w-full md:items-center md:justify-between gap-4 my-4 py-2 text-xs text-foreground/60">
-              <div className="flex items-center gap-4">
-                {isOpen ? (
-                  <FilterXIcon
-                    width={18}
-                    strokeWidth={1.5}
-                    className="cursor-pointer hover:text-foreground"
-                    onClick={toggleFilter}
-                  />
-                ) : (
-                  <FilterIcon
-                    width={18}
-                    strokeWidth={1.5}
-                    className="cursor-pointer hover:text-foreground"
-                    onClick={toggleFilter}
-                  />
-                )}{" "}
-                Loading....
-              </div>
-              {sortSelect}
-            </div>
+            {toolbar("Loading....")}
             <ProductGrid>
               {[...Array(12)].map((_, index) => {
                 return <ProductCardLoader key={index} />;
@@ -138,32 +153,19 @@ function Shop() {
           </div>
         ) : (
           <div className="flex flex-col w-full @container">
-            <div className="flex flex-col md:flex-row w-full md:items-center md:justify-between gap-4 my-4 py-2 text-xs text-foreground/60">
-              <div className="flex items-center gap-4">
-                {isOpen ? (
-                  <FilterXIcon
-                    width={18}
-                    strokeWidth={1.5}
-                    className="cursor-pointer hover:text-foreground"
-                    onClick={toggleFilter}
-                  />
-                ) : (
-                  <FilterIcon
-                    width={18}
-                    strokeWidth={1.5}
-                    className="cursor-pointer hover:text-foreground"
-                    onClick={toggleFilter}
-                  />
-                )}{" "}
-                Showing {products.length} products
-              </div>
-              {sortSelect}
-            </div>
+            {toolbar(`Showing ${filteredProducts.length} of ${products.length} products`)}   {/* loaded branch */}
             {error && <ErrorState error={error.message} />}
             {!error && filteredProducts.length === 0 && (
-              <p className="py-12 text-center text-sm text-foreground/60">
-                No products match these filters.
-              </p>
+              <div className="flex flex-col items-center gap-2 py-12 text-center text-sm text-foreground/60">
+                <p>{q ? `No products match "${q}".` : "No products match these filters."}</p>
+                <button
+                  type="button"
+                  onClick={() => router.replace(pathname)}
+                  className="cursor-pointer underline underline-offset-4"
+                >
+                  Clear search and filters
+                </button>
+              </div>
             )}
             <ProductGrid>
               {paginatedProducts.map((product) => {
@@ -227,7 +229,7 @@ function Shop() {
                             </ProductCard.Description>
                             <Button
                               variant="secondary"
-                              disabled={!!product.variants?.length && !selectedOption.color && !selectedOption.size || product.stock===0}
+                              disabled={!!product.variants?.length && !selectedOption.color && !selectedOption.size || product.stock === 0}
                               onClick={() =>
                                 addToCart({
                                   ...product,
@@ -237,7 +239,7 @@ function Shop() {
                                 })
                               }
                             >
-                              {product.stock===0 ? "Sold Out" : !!product.variants?.length && !selectedOption.color && !selectedOption.size ? "Select an Option" : "Add to Cart"}
+                              {product.stock === 0 ? "Sold Out" : !!product.variants?.length && !selectedOption.color && !selectedOption.size ? "Select an Option" : "Add to Cart"}
                             </Button>
                           </ProductCard.Content>
                         </>
@@ -248,12 +250,10 @@ function Shop() {
               })}
             </ProductGrid>
             <PageNavigator
-              onPageClick={(number) =>
-                setPageNumber(number)
-              }
-              onNextPage={() => setPageNumber((prev) => prev + 1)}
-              onPrevPage={() => setPageNumber((prev) => prev - 1)}
-              currentPage={pageNumber}
+              onPageClick={(n) => update({ page: n }, { push: true })}
+              onNextPage={() => update({ page: currentPage + 1 }, { push: true })}
+              onPrevPage={() => update({ page: currentPage - 1 }, { push: true })}
+              currentPage={currentPage}
               totalPages={totalPages}
               className="py-6"
             />

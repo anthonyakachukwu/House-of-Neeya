@@ -5,7 +5,7 @@ import Link from 'next/link'
 
 const OurStory = () => {
   return (
-        <SectionLayout className="flex flex-col md:flex-row gap-10">
+        <SectionLayout id="our-story" className="flex flex-col md:flex-row gap-10">
           <div className="flex-3">
             <SectionLayout.Tag>Our Story</SectionLayout.Tag>
             <SectionLayout.Heading className="italic">

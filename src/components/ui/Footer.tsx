@@ -52,6 +52,8 @@ interface FooterLinkProps {
   href: string;
   children: ReactNode;
   className?: string;
+  blank?: boolean;
+  "aria-disabled"?: boolean;
 }
 
 interface FooterCopyrightInfoProps {
@@ -146,11 +148,11 @@ function FooterLinkList({ children, className }: FooterLinkListProps) {
   );
 }
 
-function FooterLink({ href, children, className }: FooterLinkProps) {
+function FooterLink({ href, children, className, blank, ...props }: FooterLinkProps) {
   return (
-    <Link href={href}>
+    <Link target={blank ? "_blank" : undefined} href={href} {...props}>
       <li
-        className={`flex items-center gap-2 text-background/60 hover:text-primary ${className}`}
+        className={`flex items-center gap-2 text-background/60 ${props["aria-disabled"] ? "" : "hover:text-primary"} ${className}`}
       >
         {children}
       </li>

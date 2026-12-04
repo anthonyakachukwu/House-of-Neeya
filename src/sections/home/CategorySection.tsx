@@ -5,6 +5,7 @@ interface Category {
   name: string;
   src: string;
   alt: string;
+  href: string;
 };
 
 const CategorySection = () => {
@@ -13,21 +14,25 @@ const CategorySection = () => {
       name: "Women's Foottwear",
       src: "https://res.cloudinary.com/dagamvlju/image/upload/v1782663463/women-s-day-still-life-with-makeup-jewelry_d6jbwv.jpg",
       alt: "Vintage Shirt",
+      href: "/shop?category=womens-footwear",
     },
     {
       name: "Men's Footwear",
       src: "https://res.cloudinary.com/dagamvlju/image/upload/v1782663463/pair-brown-leather-boots_s0jjud.jpg",
       alt: "Vintage Shirt",
+      href: "/shop?category=mens-footwear",
     },
     {
       name: "Clothing",
       src: "https://res.cloudinary.com/dagamvlju/image/upload/f_auto,q_auto/IMG-20260604-WA0048_m1lp9f",
       alt: "Vintage Shirt",
+      href: "/shop?category=clothing",
     },
     {
       name: "Handbags",
       src: "https://res.cloudinary.com/dagamvlju/image/upload/v1782662893/black-bag-with-scarf_ojmsr2.jpg",
       alt: "Vintage Shirt",
+      href: "/shop?category=handbags",
     },
   ];
   return (
@@ -44,7 +49,9 @@ const CategorySection = () => {
               />
               <CategoryCard.Details>
                 <CategoryCard.Name>{category.name}</CategoryCard.Name>
-                <CategoryCard.Link href="/shop">Shop Now →</CategoryCard.Link>
+                <CategoryCard.Link href={category.href}>
+                  Shop Now →
+                </CategoryCard.Link>
               </CategoryCard.Details>
             </CategoryCard>
           );

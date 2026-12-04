@@ -2,6 +2,7 @@ import cn from "@/lib/cn";
 import type { ReactNode } from "react";
 
 type SectionLayoutProps = {
+  id?: string;
   children: ReactNode;
   className?: string;
 };
@@ -26,9 +27,9 @@ type SectionParagraphProps = {
   className?: string;
 };
 
-const SectionLayout = ({ children, className }: SectionLayoutProps) => {
+const SectionLayout = ({ id, children, className }: SectionLayoutProps) => {
   return (
-    <section className={cn("px-5 py-12 md:px-10 md:py-24 lg:px-15 lg:py-30", className)}>
+    <section id={id} className={cn("px-5 py-12 md:px-10 md:py-24 lg:px-15 lg:py-30", className)}>
       {children}
     </section>
   );

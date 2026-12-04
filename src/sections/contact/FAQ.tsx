@@ -15,7 +15,7 @@ const FAQ = () => {
       "Yes — Pay on Delivery within Lagos. Elsewhere: bank transfer, card, or mobile money.",
   };
   return (
-        <SectionLayout className="flex flex-col justify-center items-center text-center bg-white">
+        <SectionLayout id="faq" className="flex flex-col justify-center items-center text-center bg-white">
           <SectionLayout.Tag>FAQ</SectionLayout.Tag>
           <SectionLayout.Heading>Common Questions</SectionLayout.Heading>
           <Accordion>

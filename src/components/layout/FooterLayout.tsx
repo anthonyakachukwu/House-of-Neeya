@@ -34,21 +34,21 @@ const FooterLayout = () => {
           <Footer.Section className="flex-col">
             <Footer.SectionTitle>Shop</Footer.SectionTitle>
             <Footer.LinkList>
-              <Footer.Link href="/shop">Women&apos;s Footwear</Footer.Link>
-              <Footer.Link href="/shop">Men&apos;s Footwear</Footer.Link>
-              <Footer.Link href="/shop">Clothing</Footer.Link>
-              <Footer.Link href="/shop">Handbags</Footer.Link>
-              <Footer.Link href="/shop">New Arrivals</Footer.Link>
-              <Footer.Link href="/shop">Sale</Footer.Link>
+              <Footer.Link href="/shop?category=womens-footwear">Women&apos;s Footwear</Footer.Link>
+              <Footer.Link href="/shop?category=mens-footwear">Men&apos;s Footwear</Footer.Link>
+              <Footer.Link href="/shop?category=clothing">Clothing</Footer.Link>
+              <Footer.Link href="/shop?category=handbags">Handbags</Footer.Link>
+              <Footer.Link href="/shop?q=new">New Arrivals</Footer.Link>
+              <Footer.Link href="/shop?q=sale">Sale</Footer.Link>
             </Footer.LinkList>
           </Footer.Section>
           <Footer.Section className="flex-col">
             <Footer.SectionTitle>Info</Footer.SectionTitle>
             <Footer.LinkList>
               <Footer.Link href="/about">About Us</Footer.Link>
-              <Footer.Link href="/about">Our Story</Footer.Link>
-              <Footer.Link href="/contact">Contact</Footer.Link>
-              <Footer.Link href="/contact">FAQ</Footer.Link>
+              <Footer.Link href="/about#our-story">Our Story</Footer.Link>
+              <Footer.Link href="/contact#contact-form">Contact</Footer.Link>
+              <Footer.Link href="/contact#faq">FAQ</Footer.Link>
               <Footer.Link href="/shipping">Shipping</Footer.Link>
               <Footer.Link href="/shipping">Returns</Footer.Link>
             </Footer.LinkList>
@@ -56,19 +56,19 @@ const FooterLayout = () => {
           <Footer.Section className="flex-col">
             <Footer.SectionTitle>Contact</Footer.SectionTitle>
             <Footer.LinkList>
-              <Footer.Link href="mailto:anthoniachiamaka01@gmail.com">
+              <Footer.Link href="mailto:anthoniachiamaka01@gmail.com" blank>
                 <Mail size={12}/> anthoniachiamaka01@gmail.com
               </Footer.Link>
-              <Footer.Link href="tel:+2349131199267">
+              <Footer.Link href="tel:+2349131199267" blank>
                 <PhoneCall size={12} /> +234 913 119 9267
               </Footer.Link>
-              <Footer.Link href="/">
+              <Footer.Link href="https://maps.app.goo.gl/Pf3UMYeQTo1AA6JP6" blank>
                 <MapIcon size={12} /> Abuja, Nigeria
               </Footer.Link>
-              <Footer.Link href="/">
+              <Footer.Link href="" aria-disabled={true}>
                 <CalendarDaysIcon size={12}/> Mon - Sat
               </Footer.Link>
-              <Footer.Link href="/">
+              <Footer.Link href="" aria-disabled={true}>
                 <Clock size={12}/> 8am - 8pm WAT
               </Footer.Link>
             </Footer.LinkList>
