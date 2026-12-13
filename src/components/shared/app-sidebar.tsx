@@ -24,11 +24,6 @@ import Link from "next/link";
 
 // This is sample data.
 const data = {
-  user: {
-    name: "Jane Matthew",
-    email: "janematthew@hotmail.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
   projects: [
     {
       name: "Dashboard",

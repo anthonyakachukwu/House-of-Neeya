@@ -63,7 +63,7 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
               <div className="flex items-center gap-2 py-2 min-w-fit">
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg text-sidebar-primary-foreground">
                   <Avatar>
-                    <AvatarImage src="/avatar" alt="Jane Matthews" />
+                    <AvatarImage src="/avatar" alt={profile?.displayName} />
                     <AvatarFallback className="bg-accent text-background">{initials}</AvatarFallback>
                   </Avatar>
                 </div>
