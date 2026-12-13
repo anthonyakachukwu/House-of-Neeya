@@ -12,7 +12,7 @@ const FAQ = () => {
     "Are the products authentic?":
       "Absolutely. Every item is personally vetted by Neeya for quality before joining the collection.",
     "Do you offer payment on delivery?":
-      "Yes — Pay on Delivery within Lagos. Elsewhere: bank transfer, card, or mobile money.",
+      "No, we currently accept paymengts via bank transfer only. We are working on adding more payment options in the future.",
   };
   return (
         <SectionLayout id="faq" className="flex flex-col justify-center items-center text-center bg-white">

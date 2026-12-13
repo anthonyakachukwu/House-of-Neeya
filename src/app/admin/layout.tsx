@@ -34,9 +34,9 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
 
   const announcement = [
     "New collection just dropped - shop now 🔥",
-    "Free shipping on orders over ₦50,000 🚢",
-    "Get 20% off selected items this week 🎉",
-    "Pay securely with card or bank transfer 💳",
+    // "Free shipping on orders over ₦150,000 🚢",
+    "Get discount off selected items this week 🎉",
+    "Pay via bank transfer 🏦",
   ];
 
   return (

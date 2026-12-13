@@ -1,10 +1,15 @@
+"use client"
+
 import Image from "next/image";
 import Logo from "@/assets/Logo-Primary-Dark.png";
 import Footer from "../ui/Footer";
 import { CalendarDaysIcon, Clock, Mail, MapIcon, PhoneCall } from "lucide-react";
 import { FaFacebook, FaInstagram, FaTiktok, FaWhatsapp } from "react-icons/fa6"
+import { useAuthUser } from "@/features/auth/hooks/useAuthUser";
 
 const FooterLayout = () => {
+  const { isAdmin } = useAuthUser();
+
   return (
     <Footer>
       <Footer.Section className="flex-col lg:flex-row md:justify-between gap-8! mb-12">
@@ -49,8 +54,7 @@ const FooterLayout = () => {
               <Footer.Link href="/about#our-story">Our Story</Footer.Link>
               <Footer.Link href="/contact#contact-form">Contact</Footer.Link>
               <Footer.Link href="/contact#faq">FAQ</Footer.Link>
-              <Footer.Link href="/shipping">Shipping</Footer.Link>
-              <Footer.Link href="/shipping">Returns</Footer.Link>
+              <Footer.Link href={isAdmin ? "/admin/orders" : "/orders"}>Orders</Footer.Link>
             </Footer.LinkList>
           </Footer.Section>
           <Footer.Section className="flex-col">
