@@ -67,5 +67,3 @@ export const AccordionItem = ({
     </>
   );
 };
-
-export default Accordion;
