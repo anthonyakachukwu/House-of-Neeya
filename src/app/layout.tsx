@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Sans, Noto_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
-// import Toast from "@/components/ui/Toast";
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip"
 import Providers from "./providers";
@@ -40,7 +39,6 @@ export default function RootLayout({
       <body className="relative min-h-full flex flex-col overflow-x-hidden">
         <TooltipProvider>
           <Providers>
-            {/* <Toast /> */}
             {children}
           </Providers>
         </TooltipProvider>
