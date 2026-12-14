@@ -1,5 +1,5 @@
 import SectionLayout from "@/components/layout/SectionLayout"
-import Accordion, { AccordionItem } from "@/components/ui/Accordion"
+import {Accordion, AccordionItem } from "@/components/ui/Accordion"
 
 const FAQ = () => {
   const faq = {
