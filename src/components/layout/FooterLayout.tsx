@@ -21,16 +21,16 @@ const FooterLayout = () => {
             Your curated fashion destination for footwear, clothing, and handbags. Style. Delivered.
           </Footer.StoreSlogan>
           <Footer.SocialIcons>
-            <Footer.SocialIcon href="/">
+            <Footer.SocialIcon href="https://wa.link/ys1rh3">
               <FaWhatsapp size={16}/>
             </Footer.SocialIcon>
-            <Footer.SocialIcon href="/">
+            <Footer.SocialIcon href="https://www.tiktok.com/@houseofneeya">
               <FaTiktok size={16}/>
             </Footer.SocialIcon>
-            <Footer.SocialIcon href="/">
+            <Footer.SocialIcon href="https://www.facebook.com/houseofneeya">
               <FaFacebook size={16}/>
             </Footer.SocialIcon>
-            <Footer.SocialIcon href="/">
+            <Footer.SocialIcon href="https://www.instagram.com/houseofneeya">
               <FaInstagram size={16}/>
             </Footer.SocialIcon>
           </Footer.SocialIcons>

@@ -153,16 +153,16 @@ const NavBar = () => {
                 <Nav.SideFooter className="flex flex-col px-5">
                   <p className="text-sm font-light">Follow us</p>
                   <Nav.SocialIcons>
-                    <Nav.SocialIcon href="/">
+                    <Nav.SocialIcon href="https://wa.link/ys1rh3">
                       <FaWhatsapp size={18} strokeWidth={1.5} />
                     </Nav.SocialIcon>
-                    <Nav.SocialIcon href="/">
+                    <Nav.SocialIcon href="https://www.tiktok.com/@houseofneeya">
                       <FaTiktok size={18} strokeWidth={1.5} />
                     </Nav.SocialIcon>
-                    <Nav.SocialIcon href="/">
+                    <Nav.SocialIcon href="https://www.facebook.com/houseofneeya">
                       <FaFacebook size={18} strokeWidth={1.5} />
                     </Nav.SocialIcon>
-                    <Nav.SocialIcon href="/">
+                    <Nav.SocialIcon href="https://www.instagram.com/houseofneeya">
                       <FaInstagram size={18} strokeWidth={1.5} />
                     </Nav.SocialIcon>
                   </Nav.SocialIcons>
