@@ -5,6 +5,7 @@ import type {
     ProductTag,
     ProductImage,
     ProductVariant,
+    ProductStatus,
 } from "../types/product.types";
 
 type ProductDatabaseRow = {
@@ -16,7 +17,8 @@ type ProductDatabaseRow = {
     brand: string;
     price: number;
     discountedPrice?: number | null;
-    image: ProductImage;
+    image?: ProductImage | null;
+    status?: string | null;
     variants?: ProductVariant[] | null;
     rating: number;
     reviewCount: number;
@@ -42,7 +44,8 @@ export function mapProductFromDatabase(
         price: product.price,
         discountedPrice: product.discountedPrice ?? undefined,
 
-        image: product.image,
+        image: product.image ?? { id: "", src: "", alt: product.name },
+        status: product.status === "draft" ? "draft" : "published",
 
         variants: product.variants ?? [],
 
@@ -63,7 +66,8 @@ export function mapProductFromDatabase(
 }
 
 export function mapProductFormToDatabase(
-    data: ProductFormValues
+    data: ProductFormValues,
+    status: ProductStatus = "published",
 ) {
     return {
         name: data.name,
@@ -75,7 +79,8 @@ export function mapProductFormToDatabase(
         discountedPrice: data.discountedPrice,
         stock: data.stock,
         sku: data.sku,
-        image: data.image,
+        image: data.image.src ? data.image : null,
+        status,
         variants: data.variants,
         tags: data.tags,
         isFeatured: data.isFeatured,

@@ -6,6 +6,8 @@ export type ProductCategory =
 
 export type ProductTag = "New" | "Featured" | "Sales" | "Best-Seller";
 
+export type ProductStatus = "draft" | "published";
+
 export interface ProductVariant {
   id: string;
   color?: string;
@@ -39,6 +41,7 @@ export interface Product {
 
   tags?: ProductTag[];
 
+  status?: ProductStatus;
   isFeatured?: boolean;
   isNewArrival?: boolean;
 

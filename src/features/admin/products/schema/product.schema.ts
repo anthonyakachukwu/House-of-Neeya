@@ -60,4 +60,11 @@ export const productSchema = z.object({
   sku: z.string().min(1, "SKU is required"),
 });
 
+export const draftSchema = productSchema.pick({
+  name: true,
+  slug: true,
+  sku: true,
+  category: true,
+});
+
 export type ProductFormValues = z.infer<typeof productSchema>;

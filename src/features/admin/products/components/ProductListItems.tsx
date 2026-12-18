@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { MoreHorizontal } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
+import type { ProductStatus } from "@/features/product/types/product.types";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +17,7 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import formatCurrency from "@/lib/formatCurrency";
 import { badge } from "@/features/admin/lib/adminUi";
 import ProductFormModal from "./ProductForm/ProductFormModal";
-import { stockStatus, type AdminProductRow } from "../lib/productSearch";
+import { isPublishable, stockStatus, type AdminProductRow } from "../lib/productSearch";
 
 function Thumb({ product }: { product: AdminProductRow }) {
   return product.image?.src ? (
@@ -60,31 +61,66 @@ function Tags({ tags }: { tags?: string[] | null }) {
   );
 }
 
-function RowActions({ productId }: { productId: string }) {
+type RowHandlers = {
+  busy?: boolean;
+  onSetStatus: (id: string, status: ProductStatus) => void;
+  onDelete: (product: AdminProductRow) => void;
+};
+
+function RowActions({
+  product,
+  busy,
+  onSetStatus,
+  onDelete,
+}: { product: AdminProductRow } & RowHandlers) {
+  const isDraft = product.status === "draft";
+  const canPublish = isPublishable(product);
+
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label="Product actions" className="cursor-pointer p-2 -m-2">
+      <DropdownMenuTrigger
+        aria-label="Product actions"
+        disabled={busy}
+        className="cursor-pointer p-2 -m-2 disabled:opacity-40"
+      >
         <MoreHorizontal size={14} className="text-foreground/70" />
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuGroup>
           <DropdownMenuLabel>Actions</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <ProductFormModal.Open action="edit" productId={productId}>
+          <ProductFormModal.Open action="edit" productId={product.id}>
             <DropdownMenuItem>Edit</DropdownMenuItem>
           </ProductFormModal.Open>
-          <DropdownMenuItem>Publish</DropdownMenuItem>
-          <DropdownMenuItem>Delete</DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={isDraft && !canPublish}
+            onClick={() => onSetStatus(product.id, isDraft ? "published" : "draft")}
+          >
+            {isDraft
+              ? canPublish
+                ? "Publish"
+                : "Publish (add image and price)"
+              : "Move to draft"}
+          </DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onClick={() => onDelete(product)}>
+            Delete
+          </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
-export function ProductTableRow({ product }: { product: AdminProductRow }) {
+const DraftBadge = ({ product }: { product: AdminProductRow }) =>
+  product.status === "draft" ? <span className={badge("gray")}>Draft</span> : null;
+
+export function ProductTableRow({
+  product,
+  ...handlers
+}: { product: AdminProductRow } & RowHandlers) {
   const status = stockStatus(product.stock);
   return (
-    <TableRow>
+    <TableRow className={handlers.busy ? "opacity-50" : undefined}>
       <TableCell><Checkbox label="" /></TableCell>
       <TableCell>
         <div className="flex items-center gap-2">
@@ -98,17 +134,25 @@ export function ProductTableRow({ product }: { product: AdminProductRow }) {
       <TableCell>{product.category}</TableCell>
       <TableCell><Price product={product} /></TableCell>
       <TableCell>{product.stock}</TableCell>
-      <TableCell><div className="flex gap-1"><Tags tags={product.tags} /></div></TableCell>
+      <TableCell>
+        <div className="flex gap-1">
+          <DraftBadge product={product} />
+          <Tags tags={product.tags} />
+        </div>
+      </TableCell>
       <TableCell><span className={badge(status.tone)}>{status.label}</span></TableCell>
-      <TableCell><RowActions productId={product.id} /></TableCell>
+      <TableCell><RowActions product={product} {...handlers} /></TableCell>
     </TableRow>
   );
 }
 
-export function ProductMobileCard({ product }: { product: AdminProductRow }) {
+export function ProductMobileCard({
+  product,
+  ...handlers
+}: { product: AdminProductRow } & RowHandlers) {
   const status = stockStatus(product.stock);
   return (
-    <li className="flex gap-3 rounded-md bg-white p-3">
+    <li className={`flex gap-3 rounded-md bg-white p-3 ${handlers.busy ? "opacity-50" : ""}`}>
       <Thumb product={product} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex items-start justify-between gap-2">
@@ -116,7 +160,7 @@ export function ProductMobileCard({ product }: { product: AdminProductRow }) {
             <p className="truncate text-sm font-semibold">{product.name}</p>
             <p className="truncate text-[10px] text-foreground/60">SKU: {product.sku}</p>
           </div>
-          <RowActions productId={product.id} />
+          <RowActions product={product} {...handlers} />
         </div>
         <p className="text-xs text-foreground/60">{product.category}</p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
@@ -125,11 +169,10 @@ export function ProductMobileCard({ product }: { product: AdminProductRow }) {
             {status.label} • {product.stock}
           </span>
         </div>
-        {!!product.tags?.length && (
-          <div className="flex flex-wrap gap-1">
-            <Tags tags={product.tags} />
-          </div>
-        )}
+        <div className="flex flex-wrap gap-1">
+          <DraftBadge product={product} />
+          {!!product.tags?.length && <Tags tags={product.tags} />}
+        </div>
       </div>
     </li>
   );

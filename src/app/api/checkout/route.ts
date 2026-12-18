@@ -53,7 +53,8 @@ async function handleCheckout(request: NextRequest) {
   const { data: products, error: productsError } = await db
     .from("Products")
     .select("id, name, price, discountedPrice, stock")
-    .in("id", productIds);
+    .in("id", productIds)
+    .eq("status", "published");
 
   if (productsError) {
     console.error("checkout: product lookup failed", productsError);

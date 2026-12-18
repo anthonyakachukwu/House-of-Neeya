@@ -13,14 +13,21 @@ export type AdminProductRow = {
   stock: number;
   tags?: string[] | null;
   image?: { src: string; alt?: string } | null;
+  status?: string | null;
 };
 
 export const PRODUCT_TABS = {
   "All Products": () => true,
+  Published: (p: AdminProductRow) => p.status !== "draft",
+  Draft: (p: AdminProductRow) => p.status === "draft",
   "In Stock": (p: AdminProductRow) => p.stock > LOW_STOCK_THRESHOLD,
   "Low Stock": (p: AdminProductRow) => p.stock > 0 && p.stock <= LOW_STOCK_THRESHOLD,
   "Sold Out": (p: AdminProductRow) => p.stock <= 0,
 } as const;
+
+/** A product needs an image and a price before it can go on the storefront. */
+export const isPublishable = (p: AdminProductRow) =>
+  Boolean(p.image?.src) && p.price > 0;
 
 export type ProductTabName = keyof typeof PRODUCT_TABS;
 
