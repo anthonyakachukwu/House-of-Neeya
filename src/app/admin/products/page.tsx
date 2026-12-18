@@ -19,13 +19,14 @@ import {
   ProductTableRow,
 } from "@/features/admin/products/components/ProductListItems";
 import { PRODUCT_CATEGORIES } from "@/features/admin/products/constants/product.constants";
+import { getAdminProducts } from "@/features/product/api/product.services";
+import { useProductActions } from "@/features/admin/products/hooks/useProductActions";
 import {
   PRODUCT_TABS,
   productMatches,
   type AdminProductRow,
   type ProductTabName,
 } from "@/features/admin/products/lib/productSearch";
-import { getProducts } from "@/features/product/api/product.services";
 
 const rowHeaders = [<Checkbox label="" key={1} />, "product", "category", "price", "stock", "badge", "status", ""];
 const tabNames = Object.keys(PRODUCT_TABS) as ProductTabName[];
@@ -33,9 +34,17 @@ const tabNames = Object.keys(PRODUCT_TABS) as ProductTabName[];
 export default function Page() {
   const { data, isLoading, error } = useQuery({
     queryKey: ["admin", "products"],
-    queryFn: getProducts,
+    queryFn: getAdminProducts,
     ...REFRESH,
   });
+
+  const actions = useProductActions();
+
+  const handleDelete = (product: AdminProductRow) => {
+    if (window.confirm(`Delete "${product.name}"? This can't be undone.`)) {
+      actions.remove(product.id);
+    }
+  };
 
   const [tab, setTab] = useState<ProductTabName>("All Products");
   const [search, setSearch] = useState("");
@@ -112,6 +121,12 @@ export default function Page() {
           </div>
         </div>
 
+        {actions.error && (
+          <p role="alert" className="text-sm text-destructive">
+            {actions.error.message}
+          </p>
+        )}
+
         {!isLoading && !error && (
           <p className="text-xs text-foreground/60" aria-live="polite">
             Showing {visible.length} of {products.length} products
@@ -142,14 +157,26 @@ export default function Page() {
               <div className="hidden md:block">
                 <AdminTable rowHeaders={rowHeaders}>
                   {visible.map((product) => (
-                    <ProductTableRow key={product.id} product={product} />
+                    <ProductTableRow
+                      key={product.id}
+                      product={product}
+                      busy={actions.busyId === product.id}
+                      onSetStatus={actions.setStatus}
+                      onDelete={handleDelete}
+                    />
                   ))}
                 </AdminTable>
               </div>
               <ul className="flex flex-col gap-3 md:hidden">
                 {visible.map((product) => (
-                  <ProductMobileCard key={product.id} product={product} />
-                ))}
+                    <ProductMobileCard
+                      key={product.id}
+                      product={product}
+                      busy={actions.busyId === product.id}
+                      onSetStatus={actions.setStatus}
+                      onDelete={handleDelete}
+                    />
+                  ))}
               </ul>
             </>
           )}

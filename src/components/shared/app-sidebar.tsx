@@ -49,6 +49,7 @@ const data = {
       name: "Settings",
       url: "/admin/settings",
       icon: <Settings />,
+      badge: "Soon"
     },
   ],
 };
