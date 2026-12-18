@@ -87,6 +87,10 @@ async function handleCheckout(request: NextRequest) {
   if (outOfStock.length > 0) {
     return fail(`Not enough stock for: ${outOfStock.join(", ")}.`, 409);
   }
+  const updatedStock = [...qtyByProduct.entries()].map(([id, quantity]) => ({
+    id,
+    stock: Number(byId.get(id)!.stock) - quantity,
+  }));
 
   const lines = input.items.map((line) => {
     const p = byId.get(line.productId)!;
@@ -182,6 +186,26 @@ async function handleCheckout(request: NextRequest) {
     return fail("Could not place your order. Please try again.", 500, {
       code: "ORDER_ITEMS_INSERT_FAILED",
     });
+  }
+
+  // Supabase update calls target one row, so apply each entry in the stock array.
+  for (const product of updatedStock) {
+    const { error: stockError } = await db
+      .from("Products")
+      .update({ stock: product.stock })
+      .eq("id", product.id)
+      .select("id")
+      .single();
+
+    if (stockError) {
+      console.error("checkout: stock update failed", stockError);
+      await db.from("Order items").delete().eq("orderId", order.id);
+      await db.from("Orders").delete().eq("id", order.id);
+      await db.from("Addresses").delete().eq("id", address.id);
+      return fail("Could not place your order. Please try again.", 500, {
+        code: "STOCK_UPDATE_FAILED",
+      });
+    }
   }
 
   return NextResponse.json(
