@@ -5,6 +5,7 @@ import AdminPageContent from "@/features/admin/components/AdminPageContent";
 import AdminPageHeader from "@/features/admin/components/AdminPageHeader";
 import CurrentAdminRow from "@/features/admin/components/CurrentAdminRow";
 import SettingSubsection from "@/features/admin/components/SettingSubsection";
+import { DELIVERY_FEES, DELIVERY_STATE_NAMES } from "@/features/checkout/lib/checkout.constants";
 import formatCurrency from "@/lib/formatCurrency";
 import { Edit, Plus, X } from "lucide-react";
 
@@ -43,7 +44,7 @@ export default function Page() {
                 type="email"
                 label="Contact Email"
                 placeholder="johndoe@email.com"
-                value="anthoniachiamaka5@gmail.com"
+                value="anthoniachiamaka01@gmail.com"
                 className="min-w-70 text-xs"
               />
             </div>
@@ -84,51 +85,19 @@ export default function Page() {
               <SettingSubsection.Title>Delivery Fees</SettingSubsection.Title>
               <SettingSubsection.Description>Applied once per order at checkout, based on delivery state.</SettingSubsection.Description>
             </SettingSubsection.Heading>
-            <div className="grid grid-cols-3 items-center justify-between gap-4 pb-4 text-xs border border-b-foreground/10">
-              <p>Abuja, FCT</p>
-              <Input
-                type="text"
-                value={formatCurrency(2000)}
-                placeholder="Enter Delivery Fee"
-                className="w-35 flex-1 text-xs"
-              />
-            </div>
-            <div className="grid grid-cols-3 items-center justify-between gap-4 pb-4 text-xs border border-b-foreground/10">
-              <p>Nasarawa</p>
-              <Input
-                type="text"
-                value={formatCurrency(2000)}
-                placeholder="Enter Delivery Fee"
-                className="w-35 flex-1 text-xs"
-              />
-            </div>
-            <div className="grid grid-cols-3 items-center justify-between gap-4 pb-4 text-xs border border-b-foreground/10">
-              <p>Kano</p>
-              <Input
-                type="text"
-                value={formatCurrency(2500)}
-                placeholder="Enter Delivery Fee"
-                className="w-35 flex-1 text-xs"
-              />
-            </div>
-            <div className="grid grid-cols-3 items-center justify-between gap-4 pb-4 text-xs border border-b-foreground/10">
-              <p>Rivers</p>
-              <Input
-                type="text"
-                value={formatCurrency(3500)}
-                placeholder="Enter Delivery Fee"
-                className="w-35 flex-1 text-xs"
-              />
-            </div>
-            <div className="grid grid-cols-3 items-center justify-between gap-4 pb-4 text-xs border border-b-foreground/10">
-              <p>Lagos</p>
-              <Input
-                type="text"
-                value={formatCurrency(3000)}
-                placeholder="Enter Delivery Fee"
-                className="w-35 flex-1 text-xs"
-              />
-            </div>
+            {
+              DELIVERY_STATE_NAMES.map((state) => (
+                <div key={state} className="grid grid-cols-3 items-center justify-between gap-4 pb-4 text-xs border border-b-foreground/10">
+                  <p>{state}</p>
+                  <Input
+                    type="text"
+                    value={formatCurrency(DELIVERY_FEES[state])}
+                    placeholder="Enter Delivery Fee"
+                    className="w-35 flex-1 text-xs"
+                  />
+                </div>
+              ))
+            }
             <Button variant="link" className="w-fit"><Plus /> Add State</Button>
           </SettingSubsection>
           <SettingSubsection>
@@ -139,8 +108,8 @@ export default function Page() {
             <div className="flex items-center gap-4 pb-4 text-xs border border-b-foreground/10">
               <Input
                 type="text"
-                value="Free shipping on orders over ₦50,000 🚢"
-                placeholder="Enter Delivery Fee"
+                value="Place an order and track your order 🚐💨"
+                placeholder="Enter Announcement Message"
                 className="flex-1 text-xs"
               />
               <button><Edit size={14} /></button>
@@ -174,7 +143,7 @@ export default function Page() {
               <Textarea
                 placeholder="Enter Your Shipping Info."
                 className="flex-1 text-xs min-h-20"
-                value="Lagos: 24–48 hours. Nationwide: 2–5 business days. International: 7–14 days."
+                value="Abuja: 24–48 hours. Nationwide: 2–5 business days."
               />
             </div>
           </SettingSubsection>

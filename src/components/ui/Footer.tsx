@@ -177,7 +177,7 @@ function FooterCopyright({ companyName, className }: FooterCopyrightProps) {
   const currentYear = new Date().getFullYear();
   return (
     <span className={`text-background/30 text-[11px] ${className}`}>
-      &copy; {currentYear} {companyName}. All right reserved.
+      &copy; {currentYear} {companyName}. All rights reserved.
     </span>
   );
 }

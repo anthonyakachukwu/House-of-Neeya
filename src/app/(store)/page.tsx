@@ -13,7 +13,7 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Marquee tagline="Style • Curated • Delivered • New Arrivals • Free Shipping •" />
+      <Marquee tagline="Style • Curated • Delivered • New Arrivals • Best Sellers •" />
       <CategorySection />
       <NewArrivalsSection />
       <TheNeeyaWay />

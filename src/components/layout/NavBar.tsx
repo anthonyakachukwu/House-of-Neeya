@@ -38,9 +38,9 @@ import { useAuthUser } from "@/features/auth/hooks/useAuthUser";
 
 const announcement = [
   "New collection just dropped - shop now 🔥",
-  "Free shipping on orders over ₦50,000 🚢",
+  "Order and track your order 🚐💨",
   "Get 20% off selected items this week 🎉",
-  "Pay securely with card or bank transfer 💳",
+  "Pay via bank transfer 🏦",
 ];
 
 const NavBar = () => {
