@@ -74,6 +74,9 @@ const LoginForm = () => {
           error={errors.password?.message}
           {...register("password")}
         />
+        <Link href="/forgot-password" className="-mt-3 self-end text-xs underline underline-offset-4">
+          Forgot password?
+        </Link>
         <Button type="submit" disabled={isSubmitting || guestLoading}>
           {isSubmitting ? "Signing in..." : "Sign In"}
         </Button>
