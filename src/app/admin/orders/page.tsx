@@ -80,6 +80,7 @@ export default function Page() {
     () => orders.filter((o) => tabs[tab](o) && orderMatches(o, search)),
     [orders, tab, search],
   );
+  const paginated = useMemo(() => visible.slice(0, shown), [visible, shown]);
 
   return (
     <>
@@ -96,7 +97,14 @@ export default function Page() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <AdminTableTabs>
             {(Object.keys(tabs) as TabName[]).map((name) => (
-              <Tab key={name} active={name === tab} onClick={() => setTab(name)}>
+              <Tab
+                key={name}
+                active={name === tab}
+                onClick={() => {
+                  setTab(name);
+                  setShown(PAGE_SIZE);
+                }}
+              >
                 {name} ({orders.filter(tabs[name]).length})
               </Tab>
             ))}
@@ -105,7 +113,10 @@ export default function Page() {
             label="Search orders"
             placeholder="Search reference, name, phone, item..."
             value={search}
-            onChange={setSearch}
+            onChange={(value) => {
+              setSearch(value);
+              setShown(PAGE_SIZE);
+            }}
           />
         </div>
         {!isLoading && !error && (
@@ -131,15 +142,15 @@ export default function Page() {
           {!isLoading && !error && filtered.length > 0 && (
             <>
               <OrdersTable
-                orders={visible}
+                orders={paginated}
                 busyId={mutation.isPending ? mutation.variables?.id : null}
                 onUpdate={(id, patch) => mutation.mutate({ id, patch })}
               />
               <div className="flex flex-col items-center gap-2 p-4 text-xs text-foreground/60">
                 <p>
-                  Showing {visible.length} of {filtered.length}
+                  Showing {paginated.length} of {visible.length}
                 </p>
-                {visible.length < filtered.length && (
+                {paginated.length < visible.length && (
                   <Button
                     variant="secondary"
                     className="w-fit"
