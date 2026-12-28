@@ -88,10 +88,6 @@ async function handleCheckout(request: NextRequest) {
   if (outOfStock.length > 0) {
     return fail(`Not enough stock for: ${outOfStock.join(", ")}.`, 409);
   }
-  const updatedStock = [...qtyByProduct.entries()].map(([id, quantity]) => ({
-    id,
-    stock: Number(byId.get(id)!.stock) - quantity,
-  }));
 
   const lines = input.items.map((line) => {
     const p = byId.get(line.productId)!;
@@ -189,24 +185,30 @@ async function handleCheckout(request: NextRequest) {
     });
   }
 
-  // Supabase update calls target one row, so apply each entry in the stock array.
-  for (const product of updatedStock) {
-    const { error: stockError } = await db
-      .from("Products")
-      .update({ stock: product.stock })
-      .eq("id", product.id)
-      .select("id")
-      .single();
+  // One database call: every product is reduced, or none are.
+  const { error: stockError } = await db.rpc("decrement_stock", {
+    items: [...qtyByProduct.entries()].map(([id, quantity]) => ({
+      id,
+      quantity,
+    })),
+  });
 
-    if (stockError) {
-      console.error("checkout: stock update failed", stockError);
-      await db.from("Order items").delete().eq("orderId", order.id);
-      await db.from("Orders").delete().eq("id", order.id);
-      await db.from("Addresses").delete().eq("id", address.id);
-      return fail("Could not place your order. Please try again.", 500, {
-        code: "STOCK_UPDATE_FAILED",
-      });
+  if (stockError) {
+    await db.from("Order items").delete().eq("orderId", order.id);
+    await db.from("Orders").delete().eq("id", order.id);
+    await db.from("Addresses").delete().eq("id", address.id);
+
+    // Someone else bought the last item between the stock check and this call.
+    if (stockError.message.includes("INSUFFICIENT_STOCK")) {
+      return fail(
+        "Some items just sold out. Please review your bag and try again.",
+        409,
+      );
     }
+    console.error("checkout: stock update failed", stockError);
+    return fail("Could not place your order. Please try again.", 500, {
+      code: "STOCK_UPDATE_FAILED",
+    });
   }
 
   return NextResponse.json(
