@@ -2,10 +2,18 @@
 
 A fashion store for Nigerian customers, selling curated footwear, clothing and handbags, with prices and delivery fees in naira (₦). It has two sides: a customer storefront, and an admin area for managing the catalogue, orders and sales analytics.
 
-- **Live site:** _add link_
-- **Demo admin login:** _add email and password for a demo account (not your real admin)_
+- **Live site:** https://house-of-neeya.vercel.app/
 
-_Add 3–4 screenshots here: home, shop, checkout, admin dashboard._
+## Screenshots
+
+<p align="center">
+    <img src="./screenshots/homepage.png" width="90%" alt="Homepage Screenshot" />
+</p>
+<p align="center">
+    <img src="./screenshots/shop.png" width="30%" alt="Shop Screenshot" />
+    <img src="./screenshots/checkout.png" width="30%" alt="Checkout Screenshot" />
+    <img src="./screenshots/admin.png" width="30%" alt="Admin Dashboard Screenshot" />
+</p>
 
 ## How payment works
 
