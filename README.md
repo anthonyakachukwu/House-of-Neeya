@@ -7,12 +7,13 @@ A fashion store for Nigerian customers, selling curated footwear, clothing and h
 ## Screenshots
 
 <p align="center">
-    <img src="./screenshots/homepage.png" width="90%" alt="Homepage Screenshot" />
+    <img src="./screenshots/homepage.png" width="96%" alt="Homepage Screenshot" />
 </p>
 <p align="center">
-    <img src="./screenshots/shop.png" width="30%" alt="Shop Screenshot" />
-    <img src="./screenshots/checkout.png" width="30%" alt="Checkout Screenshot" />
-    <img src="./screenshots/admin.png" width="30%" alt="Admin Dashboard Screenshot" />
+    <img src="./screenshots/shop.png" width="48%" alt="Shop Screenshot" />
+    <img src="./screenshots/checkout.png" width="48%" alt="Checkout Screenshot" />
+    <img src="./screenshots/order-tracker.png" width="48%" alt="Order Tracker Screenshot" />
+    <img src="./screenshots/admin.png" width="48%" alt="Admin Dashboard Screenshot" />
 </p>
 
 ## How payment works
