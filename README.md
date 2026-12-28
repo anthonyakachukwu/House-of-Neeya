@@ -1,216 +1,186 @@
 # House of Neeya
 
-A modern fashion e-commerce platform built for a curated Nigerian retail experience. House of Neeya brings together a customer-facing storefront and an administrative workspace for managing products, orders, and store performance.
+A fashion store for Nigerian customers, selling curated footwear, clothing and handbags, with prices and delivery fees in naira (₦). It has two sides: a customer storefront, and an admin area for managing the catalogue, orders and sales analytics.
 
-> Built with Next.js, React, TypeScript, Tailwind CSS, Supabase, and Zustand.
+- **Live site:** _add link_
+- **Demo admin login:** _add email and password for a demo account (not your real admin)_
 
-## Overview
+_Add 3–4 screenshots here: home, shop, checkout, admin dashboard._
 
-House of Neeya is designed around two connected experiences:
+## How payment works
 
-- **Storefront:** customers can discover products, browse the catalogue, select product variants, manage a cart and wishlist, create an order, and review their orders.
-- **Store administration:** authorised administrators can manage the product catalogue, review and update orders, and monitor sales and customer activity through dashboard and analytics views.
+Payment is a manual bank transfer, by design. There is no payment gateway.
 
-The interface uses an editorial fashion-retail direction: warm neutral surfaces, considered typography, generous spacing, and restrained accent colours.
+1. The customer places an order. It is saved as `unfulfilled` and `pending` payment, and stock is reduced.
+2. The confirmation screen shows the amount, the order reference and the store's bank details.
+3. The customer transfers the money and sends proof on WhatsApp (a pre-filled link is provided).
+4. An admin confirms the payment and marks the order as paid. Only paid orders can be marked shipped or delivered.
 
 ## Features
 
-### Customer experience
+### Customers
 
-- Responsive storefront with home, shop, about, and contact pages.
-- Product catalogue with category navigation, filtering, sorting, and product variants.
-- Variant-aware shopping cart: product, colour, and size are treated as a distinct cart line.
-- Wishlist management.
-- Persistent guest cart and wishlist state.
-- Cart and wishlist synchronisation for signed-in customers.
-- Customer authentication with Supabase.
-- Checkout form with server-side validation, delivery-fee calculation, and order creation.
-- Customer order history and order-status visibility.
-- Contact form and newsletter subscription endpoints.
+- Home, shop, about and contact pages.
+- Shop with search, category and price filters, in-stock filter, sorting and pagination. All of it is kept in the URL, so filtered pages can be shared.
+- Variant-aware cart: product, colour and size make up one cart line.
+- Wishlist.
+- Guest cart and wishlist saved in the browser, merged into the account on sign-in.
+- Sign up, sign in, password reset, and "Continue as guest" (Supabase anonymous sign-in).
+- Checkout with server-side pricing and delivery fee by state.
+- Order history with a progress tracker, and a profile page with saved delivery details.
+- Contact form and newsletter sign-up (both with a honeypot field, and an optional email notification to the store).
 
-### Administration
+### Admin
 
-- Protected admin area with dashboard, analytics, orders, products, and settings routes.
-- Product creation and editing with schema validation.
-- Product publishing, draft management, status updates, and deletion safeguards.
-- Order search and status/payment-status management.
-- Analytics for revenue, order volume, new customers, average order value, revenue trends, customer split, category performance, top products, and orders by state.
-- Role-aware access enforced through Supabase claims and database Row Level Security (RLS).
+- Dashboard: revenue and orders today against yesterday, orders needing attention, low stock, recent orders and top products.
+- Products: create, edit, save as draft, publish, move back to draft, delete. Image upload to Cloudinary with signed requests.
+- Orders: search, filter by tab, mark paid or unpaid, mark unfulfilled, shipped, delivered or cancelled.
+- Analytics: revenue, orders, new customers, average order value, revenue trend, new vs returning customers, category performance, top products and orders by state.
+- Settings is a preview only. Nothing on it saves yet.
 
-### Supporting integrations
-
-- Supabase for authentication and application data.
-- Cloudinary for product-image delivery and signed admin uploads.
-- Resend-backed email notifications used by contact/newsletter flows (where configured).
-- TanStack Query for server-state fetching and cache invalidation.
-- Recharts for analytics visualisations.
-
-## Technology stack
+## Tech stack
 
 | Area | Technology |
 | --- | --- |
-| Framework | Next.js 16.2.9 App Router |
-| UI | React 19.2.4, TypeScript 5 |
-| Styling | Tailwind CSS 4 |
-| UI primitives | Base UI, locally configured shadcn components |
-| Client state | Zustand 5 |
+| Framework | Next.js 16.2.9 (App Router), React 19.2.4, TypeScript 5 |
+| Styling | Tailwind CSS 4, Base UI primitives, shadcn-style components |
+| Client state | Zustand 5 (cart, wishlist) |
 | Server state | TanStack Query 5 |
 | Forms and validation | React Hook Form, Zod 4 |
-| Backend and authentication | Supabase, `@supabase/ssr` |
-| Image management | Cloudinary, next-cloudinary |
+| Backend | Supabase (Postgres, Auth, Row Level Security) with `@supabase/ssr` |
+| Images | Cloudinary, `next-cloudinary` |
+| Email | Resend (optional) |
 | Charts | Recharts 3 |
-| Notifications | Sonner |
-| Icons | Lucide React, React Icons |
-| Code quality | ESLint 9 |
-
-## Application structure
-
-The application source lives in `src/` and is organised by route, feature, and shared responsibility.
-
-```text
-src/
-├── app/
-│   ├── (auth)/             # Login and signup routes
-│   ├── (store)/            # Customer-facing storefront routes
-│   ├── admin/              # Admin dashboard and management routes
-│   ├── api/                # Checkout, contact, newsletter, upload-signing APIs
-│   ├── auth/               # Authentication callback
-│   ├── globals.css
-│   └── layout.tsx
-├── components/
-│   ├── layout/             # Shared application shell
-│   ├── shared/             # Cross-feature components
-│   └── ui/                 # Reusable UI primitives
-├── features/
-│   ├── admin/              # Admin products, orders, analytics
-│   ├── auth/
-│   ├── cart/
-│   ├── checkout/
-│   ├── contact/
-│   ├── newsletter/
-│   ├── orders/
-│   ├── product/
-│   ├── profile/
-│   └── wishlist/
-├── providers/              # App providers and client-store synchronisation
-├── sections/               # Composed home, about, and contact sections
-├── lib/                    # Shared helpers and formatting
-├── types/
-├── utils/supabase/         # Browser, server, and admin Supabase clients
-└── proxy.ts                # Next.js request/session and route gate
-```
-
-Route groups in parentheses are organisational and do not appear in the URL.
-
-### Main routes
-
-| Route | Purpose |
-| --- | --- |
-| `/` | Storefront home |
-| `/shop` | Product catalogue |
-| `/about` | Brand information |
-| `/contact` | Contact page |
-| `/checkout` | Checkout |
-| `/login`, `/signup` | Customer authentication |
-| `/profile` | Customer profile |
-| `/orders` | Customer order history |
-| `/admin/dashboard` | Admin overview |
-| `/admin/analytics` | Store analytics |
-| `/admin/orders` | Order management |
-| `/admin/products` | Product catalogue management |
-| `/admin/settings` | Admin settings |
 
 ## Getting started
 
 ### Prerequisites
 
-- Node.js compatible with the installed Next.js 16 release.
-- npm.
-- A Supabase project with the tables, authentication configuration, and RLS policies expected by the application.
-- Cloudinary credentials for image upload functionality.
-- Resend credentials if email notifications are to be enabled.
+- Node.js 20.9 or newer, and npm.
+- A Supabase project.
+- A Cloudinary account (for admin image uploads).
+- A Resend account (optional, for contact and newsletter notifications).
 
-### 1. Clone the repository
+### 1. Install
 
 ```bash
 git clone https://github.com/anthonyakachukwu/House-of-Neeya.git
 cd House-of-Neeya
-```
-
-### 2. Install dependencies
-
-```bash
 npm install
 ```
 
-### 3. Configure environment variables
+### 2. Environment variables
 
-Create a `.env.local` file in the project root. The following variables are referenced by the application; provide values from your own service accounts.
+Create `.env.local` in the project root.
 
 ```dotenv
 # Supabase
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
+SUPABASE_SERVICE_ROLE_KEY=        # server only
 
 # Cloudinary
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=
+NEXT_PUBLIC_CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=            # server only
 
-# Store contact and payment instructions
-NEXT_PUBLIC_WHATSAPP_NUMBER=
+# Bank transfer details shown after checkout
+NEXT_PUBLIC_WHATSAPP_NUMBER=      # international format, no "+", e.g. 2349131199267
 NEXT_PUBLIC_BANK_NAME=
 NEXT_PUBLIC_ACCOUNT_NAME=
 NEXT_PUBLIC_ACCOUNT_NUMBER=
 
-# Email notifications
-# Configure the variables expected by the notification helper.
+# Email notifications (optional, skipped when empty)
+RESEND_API_KEY=                   # server only
+CONTACT_NOTIFY_EMAIL=
 ```
 
-Keep service-role and Cloudinary API secrets on the server. Never prefix secret credentials with `NEXT_PUBLIC_`, commit `.env.local`, or expose privileged keys in client components. Confirm the exact email environment-variable names in the notification helper before configuring that integration.
+Never prefix a secret with `NEXT_PUBLIC_` and never commit `.env.local`. If the bank details are empty, the confirmation screen tells the customer to ask for them on WhatsApp.
 
-### 4. Start the development server
+Cloudinary uploads use the `house-of-neeya` upload preset and folder, and `next.config.ts` allows images from one Cloudinary cloud. Update both if you use a different account.
+
+### 3. Set up Supabase
+
+1. Create the tables listed in `supabase-schema.md` and apply the Row Level Security policies in it.
+2. Run `decrement_stock.sql` (in the SQL editor). Checkout calls this function to reduce stock for a whole order in one transaction.
+3. In Authentication, turn on **Allow anonymous sign-ins** (needed for "Continue as guest") and add `<your-site-url>/auth/callback` to the redirect URLs.
+4. Make yourself an admin. The role lives in `app_metadata`, which users cannot edit:
+
+   ```sql
+   update auth.users
+   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role": "admin"}'
+   where email = 'you@example.com';
+   ```
+
+   Sign out and back in so the new role is in your token.
+5. Check that `Wishlist items` has a unique constraint on `("userId", "productId")`, because the wishlist upsert relies on it.
+
+### 4. Run
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open http://localhost:3000.
 
-## Available scripts
+## Scripts
 
-| Command | Description |
+| Command | What it does |
 | --- | --- |
-| `npm run dev` | Start the Next.js development server |
-| `npm run build` | Create a production build |
-| `npm run start` | Start the production server |
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build |
+| `npm run start` | Run the production build |
 | `npm run lint` | Run ESLint |
 
-There is currently no test script defined in `package.json`.
+There is no test script yet.
 
-## Important implementation notes
+## Routes
 
-- **Checkout pricing is server-authoritative.** The checkout API accepts product IDs, selected options, and quantities; it loads published product prices and stock from Supabase and calculates the order total and delivery fee on the server.
-- **Order placement is not the same as online payment processing.** New orders are created with pending payment and unfulfilled status. The repository includes payment-instruction configuration and a WhatsApp proof-of-payment link; do not assume a payment gateway or automatic payment verification is integrated.
-- **Cart identity includes variants.** A cart line is identified by product ID, colour, and size. Preserve this identity when changing cart logic.
-- **Guest and account data are synchronised.** Cart and wishlist data are stored locally for guests and synchronised with Supabase for authenticated customers.
-- **RLS is a security boundary.** The request proxy provides route-level session/role gating, while database policies must enforce access to protected records and mutations.
-- **Service-role access is privileged.** The admin Supabase client bypasses RLS and must only be used in trusted server-side code.
-- **Product data has feature-specific services and mappers.** Check whether a flow uses seed data or Supabase before changing its source of truth.
+| Route | Purpose |
+| --- | --- |
+| `/`, `/shop`, `/about`, `/contact` | Storefront |
+| `/checkout` | Checkout and order confirmation |
+| `/login`, `/signup`, `/forgot-password`, `/reset-password` | Authentication |
+| `/profile`, `/orders` | Customer account (signed-in only) |
+| `/admin/dashboard`, `/admin/products`, `/admin/orders`, `/admin/analytics`, `/admin/settings` | Admin (admin role only) |
+| `/api/checkout` | Creates the order, server-side |
+| `/api/contact`, `/api/newsletter` | Form submissions |
+| `/api/sign-cloudinary-params` | Signs admin image uploads |
+| `/auth/callback` | Email confirmation and password-reset links |
 
-## Development guidelines
+## Project structure
 
-- Follow the existing feature-oriented structure; keep route files focused and put domain logic in the owning feature.
-- Reuse shared components, design tokens, formatting helpers, and established form patterns.
-- Validate external input with the relevant Zod schema.
-- Keep database access, service-role credentials, and privileged operations on the server.
-- Update types, schemas, mappers, services, and UI together when changing a data contract.
-- Preserve responsive behaviour and accessible interactions.
-- Run the relevant lint/build checks and report exactly which checks were performed.
+```text
+src/
+├── app/
+│   ├── (auth)/          # Login, signup, password reset
+│   ├── (store)/         # Storefront, checkout, profile, orders
+│   ├── admin/           # Admin area
+│   ├── api/             # Checkout, contact, newsletter, upload signing
+│   └── auth/callback/   # Auth email links
+├── components/          # layout, shared, ui
+├── features/            # admin, auth, cart, checkout, contact, newsletter,
+│                        # orders, product, profile, wishlist
+├── providers/           # UI toggles and cart/wishlist sync
+├── sections/            # Home, about and contact page sections
+├── lib/                 # Formatting and helpers
+├── utils/supabase/      # Browser, server, middleware and admin clients
+└── proxy.ts             # Session refresh and route gate (Next.js 16)
+```
 
-For AI coding-agent instructions and deeper architectural constraints, see [CLAUDE.md](./CLAUDE.md) and [AGENTS.md](./AGENTS.md).
+## Security notes
 
-## Project
+- **RLS is the real boundary.** `src/proxy.ts` only redirects signed-out users and non-admins away from `/admin`, `/profile` and `/orders`. The database policies decide what each user can read or change.
+- **Checkout never trusts the browser.** The browser sends product IDs, options and quantities. The server loads prices and stock from the database, adds the delivery fee for the state, and writes the order with the service-role client.
+- **Stock is reduced atomically.** `decrement_stock` locks the rows, checks stock again and updates every product or none. If it fails, the order is removed.
+- **The service-role client** (`src/utils/supabase/admin.ts`) bypasses RLS. Use it only in route handlers.
+- **Roles** come from `app_metadata`. `user_metadata` is editable by the user and is only used for profile details.
 
-- Repository: [github.com/anthonyakachukwu/House-of-Neeya](https://github.com/anthonyakachukwu/House-of-Neeya)
+## Known limitations
+
+- No payment gateway or automatic payment checks.
+- Cancelling an order does not return its stock.
+- No product detail page; cards do not link anywhere.
+- Delivery fees are fixed in `src/features/checkout/lib/checkout.constants.ts`. The admin Settings page is a preview.
+- The About page stats and the home page reviews are placeholder content.
+- No automated tests.
