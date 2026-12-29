@@ -12,13 +12,13 @@ const CategorySection = () => {
   const categories: Category[] = [
     {
       name: "Women's Footwear",
-      src: "https://res.cloudinary.com/dagamvlju/image/upload/v1782663463/women-s-day-still-life-with-makeup-jewelry_d6jbwv.jpg",
+      src: "https://res.cloudinary.com/dagamvlju/image/upload/f_auto,q_auto/women-s-day-still-life-with-makeup-jewelry_d6jbwv.jpg",
       alt: "Women's Footwear",
       href: "/shop?category=womens-footwear",
     },
     {
       name: "Men's Footwear",
-      src: "https://res.cloudinary.com/dagamvlju/image/upload/v1782663463/pair-brown-leather-boots_s0jjud.jpg",
+      src: "https://res.cloudinary.com/dagamvlju/image/upload/f_auto,q_auto/pair-brown-leather-boots_s0jjud.jpg",
       alt: "Men's Footwear",
       href: "/shop?category=mens-footwear",
     },
@@ -30,7 +30,7 @@ const CategorySection = () => {
     },
     {
       name: "Handbags",
-      src: "https://res.cloudinary.com/dagamvlju/image/upload/v1782662893/black-bag-with-scarf_ojmsr2.jpg",
+      src: "https://res.cloudinary.com/dagamvlju/image/upload/f_auto,q_auto/black-bag-with-scarf_ojmsr2.jpg",
       alt: "Premium Handbag",
       href: "/shop?category=handbags",
     },
